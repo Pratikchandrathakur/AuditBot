@@ -91,3 +91,13 @@ def test_unquoted_config_secret_and_placeholder_suppression() -> None:
     findings = scan_text(text, "docker-compose.yml", policy)
     assert len(findings) == 1
     assert findings[0].rule_id == "SEC-GENERIC-002"
+
+
+def test_v1_1_provider_signatures() -> None:
+    policy = AuditPolicy()
+    docker_tok = "dckr_pat_" + ("A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6")
+    vault_tok = "hvs." + ("A1b2C3d4E5f6G7h8I9j0K1l2M3n4")
+    figma_tok = "figd_" + ("A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6")
+    findings = scan_text(f"{docker_tok}\n{vault_tok}\n{figma_tok}\n", "ci.yml", policy)
+    rule_ids = {f.rule_id for f in findings}
+    assert {"SEC-DOCKER-001", "SEC-VAULT-001", "SEC-FIGMA-001"} <= rule_ids

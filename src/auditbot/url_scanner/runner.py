@@ -10,6 +10,7 @@ import httpx
 
 from auditbot.models import Finding, ScanResult
 from auditbot.policy import AuditPolicy
+from auditbot.url_scanner.dns_checks import check_dns_email_security
 from auditbot.url_scanner.exposure import extract_and_scan_js, probe_sensitive_paths
 from auditbot.url_scanner.ports import scan_ports_async
 from auditbot.url_scanner.tls_headers import analyze_security_headers, check_tls_certificate
@@ -29,6 +30,7 @@ async def scan_url_async(
     client: httpx.AsyncClient | None = None,
     check_tls_socket: bool = True,
     scan_ports: bool | None = None,
+    check_dns: bool = True,
 ) -> ScanResult:
     """Run full passive + safe-exposure URL audit on a target domain or URL."""
     start = time.perf_counter()
@@ -61,6 +63,8 @@ async def scan_url_async(
             )
 
         findings.extend(await probe_sensitive_paths(client, url))
+        if check_dns and hostname:
+            findings.extend(await check_dns_email_security(client, hostname))
     finally:
         if owns_client:
             await client.aclose()

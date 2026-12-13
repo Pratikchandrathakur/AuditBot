@@ -285,6 +285,6 @@ See [docs/BENCHMARKS.md](docs/BENCHMARKS.md) for full details.
 ## Roadmap
 
 * [x] **v1.0:** 3-stage secret engine, `.auditbot.yaml` & baseline, `auditbot init` (Git hooks + AI ignores + CI SARIF), MCP Guardrail Server, URL exposure/TLS/header/JS/port scanner, built-in AWS S3/IAM/EC2 CIS auditor (`auditbot aws`), Rich/JSON/SARIF/HTML/MD reports, SSH hardening plugin.
-* [ ] **v1.1:** Expand provider signatures (60+ services), full `git log` commit-history scanning, `.js.map` source map & cookie security checks, PyPI & GitHub Actions Marketplace release.
+* [x] **v1.1:** Parallel multi-threaded directory scanning, 43+ provider signatures (Docker Hub, Doppler, PlanetScale, Vault, Figma, Notion, Sentry, Resend, Cloudflare, Vercel, etc.), async DNS SPF/DMARC security checks, and automated PyPI release workflow.
 * [ ] **v1.2:** Optional live credential validity verification (active vs. revoked) and server-side GitHub App PR gate.
 * [ ] **v2.0:** Self-hosted enterprise dashboard, org-wide policy distribution, and audit logs.

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from auditbot.models import Finding, FindingCategory, ScanResult, Severity
@@ -141,14 +143,14 @@ def scan_directory(
     policy: AuditPolicy | None = None,
     *,
     use_baseline: bool = True,
+    max_workers: int | None = None,
 ) -> ScanResult:
-    """Scan all non-ignored files in a repository or directory."""
+    """Scan all non-ignored files in a repository or directory in parallel."""
     start = time.perf_counter()
     root = root.resolve()
     policy = policy or AuditPolicy.load(root)
-    all_findings: list[Finding] = []
-    scanned = 0
 
+    candidate_paths: list[Path] = []
     for path in root.rglob("*"):
         if not path.is_file():
             continue
@@ -157,8 +159,17 @@ def scan_directory(
             continue
         if is_ignored_path(rel, policy, root):
             continue
-        scanned += 1
-        all_findings.extend(scan_file(path, root, policy))
+        candidate_paths.append(path)
+
+    all_findings: list[Finding] = []
+    workers = max_workers or min(16, (os.cpu_count() or 4) * 2)
+    if len(candidate_paths) <= 8 or workers <= 1:
+        for path in candidate_paths:
+            all_findings.extend(scan_file(path, root, policy))
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for file_findings in pool.map(lambda p: scan_file(p, root, policy), candidate_paths):
+                all_findings.extend(file_findings)
 
     kept, suppressed = _apply_baseline(all_findings, root, policy, use_baseline)
     elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
@@ -168,7 +179,7 @@ def scan_directory(
         duration_ms=elapsed_ms,
         findings=kept,
         suppressed_count=suppressed,
-        scanned_items=scanned,
+        scanned_items=len(candidate_paths),
     )
 
 

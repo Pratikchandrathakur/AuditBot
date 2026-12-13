@@ -38,6 +38,11 @@ def test_url_scanner_detects_env_git_headers_and_js_secret() -> None:
             return httpx.Response(200, text="DB_PASSWORD=supersecret\nAPI_KEY=12345\n")
         if path == "/.git/HEAD":
             return httpx.Response(200, text="ref: refs/heads/main\n")
+        if request.url.host == "cloudflare-dns.com":
+            qname = request.url.params.get("name", "")
+            if qname.startswith("_dmarc."):
+                return httpx.Response(200, json={"Answer": [{"type": 16, "data": '"v=DMARC1; p=none;"'}]})
+            return httpx.Response(200, json={"Answer": []})
         return httpx.Response(404, text="Not Found")
 
     transport = httpx.MockTransport(handler)
@@ -63,5 +68,7 @@ def test_url_scanner_detects_env_git_headers_and_js_secret() -> None:
     assert "HDR-COOKIE-002" in rule_ids
     assert "HDR-COOKIE-003" in rule_ids
     assert "URL-MAP-001" in rule_ids
+    assert "DNS-SPF-001" in rule_ids
+    assert "DNS-DMARC-002" in rule_ids
     assert "SEC-GITLAB-001" in rule_ids
     assert "SEC-GCP-001" in rule_ids  # leaked key in /static/app.js
