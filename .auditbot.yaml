@@ -1,0 +1,50 @@
+# AuditBot Security Policy (.auditbot.yaml)
+version: 1
+fail_on: high
+
+# Files that neither humans nor AI agents may read, edit, commit, or upload
+protected_paths:
+  - ".env"
+  - ".env.*"
+  - "!.env.example"
+  - "*.pem"
+  - "*.key"
+  - "*.p12"
+  - "*.pfx"
+  - "*id_rsa*"
+  - "*id_ed25519*"
+  - "*credentials*.json"
+  - "*service-account*.json"
+  - ".aws/credentials"
+  - ".npmrc"
+  - ".pypirc"
+
+# Paths excluded from scanning (build artifacts, dependencies, tests fixtures)
+ignore_paths:
+  - ".git/**"
+  - "node_modules/**"
+  - ".venv/**"
+  - "venv/**"
+  - "__pycache__/**"
+  - "dist/**"
+  - "build/**"
+  - "*.lock"
+  - "package-lock.json"
+
+scanner:
+  entropy_threshold: 4.3
+  min_token_length: 20
+  max_file_size_kb: 1024
+  baseline_file: ".auditbot-baseline.json"
+  allowlist_patterns:
+    - "EXAMPLE"
+    - "DUMMY"
+    - "REDACTED"
+    - "your-api-key"
+    - "xxxxxxxx"
+
+url_scanner:
+  timeout_seconds: 6.0
+  scan_ports: true
+  ports: [21, 22, 25, 80, 110, 143, 443, 993, 995, 3306, 5432, 6379, 8080, 8443, 9000, 9200, 27017]
+  max_js_files: 12

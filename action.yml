@@ -1,0 +1,36 @@
+name: "AuditBot Security Gate"
+description: "Scan codebases, git history, and URLs for secrets, misconfigurations, and policy violations with SARIF output."
+inputs:
+  path:
+    description: "Directory to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity to fail the build (info, low, medium, high, critical)"
+    required: false
+    default: "high"
+  scan-history:
+    description: "Also scan git commit history (true/false)"
+    required: false
+    default: "false"
+  sarif-output:
+    description: "Optional SARIF output file path"
+    required: false
+    default: "auditbot.sarif"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install AuditBot
+      shell: bash
+      run: pip install "${{ github.action_path }}"
+    - name: Run AuditBot Codebase Gate
+      shell: bash
+      run: auditbot scan "${{ inputs.path }}" --format sarif --output "${{ inputs.sarif-output }}" --fail-on "${{ inputs.fail-on }}"
+    - name: Run AuditBot Git History Gate
+      if: inputs.scan-history == 'true'
+      shell: bash
+      run: auditbot scan "${{ inputs.path }}" --history --fail-on "${{ inputs.fail-on }}"
