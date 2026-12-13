@@ -1,5 +1,9 @@
 # AuditBot
 
+[![PyPI version](https://img.shields.io/pypi/v/auditbot.svg)](https://pypi.org/project/auditbot/)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue.svg)](https://pypi.org/project/auditbot/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 **Bulletproof Codebase & AI-Agent Guardrails + Live URL Security Auditor**
 
 AuditBot is a local-first, pluggable security platform that protects production codebases from accidental secret leaks by **both humans and AI coding agents**, while also auditing live URLs/domains for exposed secrets, misconfigurations, TLS/header gaps, and open ports.
@@ -91,21 +95,46 @@ AuditBot/
 
 **Requirements:** Python `>= 3.10`
 
+### From PyPI (recommended)
+
+AuditBot is published on PyPI: [pypi.org/project/auditbot](https://pypi.org/project/auditbot/)
+
+```bash
+pip install auditbot
+```
+
+Upgrade to the latest release:
+
+```bash
+pip install --upgrade auditbot
+```
+
+Or install it as an isolated CLI tool with [pipx](https://pipx.pypa.io/):
+
+```bash
+pipx install auditbot
+```
+
+### From source
+
 ```bash
 git clone https://github.com/Pratikchandrathakur/AuditBot.git
 cd AuditBot
 pip install -e .
 ```
 
-For development (with `pytest`) or optional AWS support:
+For development (adds `pytest`):
 
 ```bash
-pip install -e ".[dev,aws]"
+pip install -e ".[dev]"
 ```
+
+AWS auditing (`auditbot aws`) works out of the box: `boto3` is installed as a core dependency.
 
 Verify installation:
 
 ```bash
+auditbot --version
 auditbot --help
 ```
 
